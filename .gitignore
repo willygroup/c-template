@@ -1,3 +1,8 @@
+# Custom
+bin
+build
+.vscode
+
 # Prerequisites
 *.d
 
