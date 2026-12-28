@@ -1,7 +1,8 @@
 # Custom
-bin
-build
-.vscode
+bin/
+build/
+.vscode/
+compile_commands.json
 
 # Prerequisites
 *.d
