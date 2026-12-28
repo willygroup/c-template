@@ -21,9 +21,10 @@ HDRS := $(wildcard $(INCLUDE_DIR)/*.h)
 TEST_SRCS := $(wildcard $(TESTS_DIR)/*.c)
 ALL_FILES := $(SRCS) $(HDRS) $(TEST_SRCS)
 OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
+DEPS := $(OBJS:.o=.d)
 
 # Flags
-CFLAGS := -std=gnu17 -D_GNU_SOURCE -D__STDC_WANT_LIB_EXT1__ -I$(INCLUDE_DIR) -Wall -Wextra -pedantic
+CFLAGS := -std=gnu17 -D_GNU_SOURCE -D__STDC_WANT_LIB_EXT1__ -I$(INCLUDE_DIR) -Wall -Wextra -pedantic -MMD -MP
 LDFLAGS := -lm
 
 ifeq ($(debug), 1)
@@ -34,6 +35,7 @@ endif
 
 # Default Target
 all: $(BIN_DIR)/$(NAME)
+	@:
 
 $(BIN_DIR)/$(NAME): $(OBJS) | dir
 	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) -o $@
@@ -55,5 +57,9 @@ dir:
 
 clean:
 	rm -rf $(BUILD_DIR) $(BIN_DIR)
+
+
+
+-include $(DEPS)
 
 .PHONY: all dir clean format lint qa
