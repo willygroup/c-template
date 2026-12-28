@@ -1,6 +1,8 @@
 # Project Settings
 debug ?= 0
-LLVM_VER ?= 14
+LLVM_VER ?=
+SUFFIX := $(if $(LLVM_VER),-$(LLVM_VER),)
+
 NAME := program
 SRC_DIR := src
 BUILD_DIR := build
@@ -9,12 +11,15 @@ TESTS_DIR := tests
 BIN_DIR := bin
 
 # Tools
-CC := clang-$(LLVM_VER)
-LINTER := clang-tidy-$(LLVM_VER)
-FORMATTER := clang-format-$(LLVM_VER)
+CC := clang$(SUFFIX)
+LINTER := clang-tidy$(SUFFIX)
+FORMATTER := clang-format$(SUFFIX)
 
 # Files
 SRCS := $(wildcard $(SRC_DIR)/*.c)
+HDRS := $(wildcard $(INCLUDE_DIR)/*.h)
+TEST_SRCS := $(wildcard $(TESTS_DIR)/*.c)
+ALL_FILES := $(SRCS) $(HDRS) $(TEST_SRCS)
 OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
 
 # Flags
@@ -33,10 +38,17 @@ all: $(BIN_DIR)/$(NAME)
 $(BIN_DIR)/$(NAME): $(OBJS) | dir
 	$(CC) $(CFLAGS) $(OBJS) $(LDFLAGS) -o $@
 
-# Compilazione incrementale dei file .c
 $(BUILD_DIR)/%.o: %.c | dir
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+format:
+	$(FORMATTER) -style=file -i $(ALL_FILES)
+
+lint:
+	$(LINTER) --config-file=.clang-tidy $(SRCS) $(TEST_SRCS) -- $(CFLAGS)
+
+qa: format lint
 
 dir:
 	@mkdir -p $(BUILD_DIR) $(BIN_DIR)
@@ -44,4 +56,4 @@ dir:
 clean:
 	rm -rf $(BUILD_DIR) $(BIN_DIR)
 
-.PHONY: all dir clean
+.PHONY: all dir clean format lint qa
