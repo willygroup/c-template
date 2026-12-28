@@ -13,7 +13,7 @@ Checks: >
   -cert-err33-c,
   -misc-include-cleaner
 
-WarningsAsErrors: ''
+WarningsAsErrors: '*'
 HeaderFilterRegex: 'include/.*'
 FormatStyle: file
 ...

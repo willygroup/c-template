@@ -1,0 +1,44 @@
+name: C CI
+
+on:
+  push:
+    branches: [ main, master, dev ]
+  pull_request:
+    branches: [ main, master, dev ]
+
+jobs:
+  build-and-test:
+    name: Build, Lint, Test & Memcheck
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            clang \
+            clang-format \
+            clang-tidy \
+            valgrind \
+            libcunit1-dev
+
+      - name: Check code formatting
+        run: |
+          make format
+          git diff --exit-code
+
+      - name: Run static analysis (clang-tidy)
+        run: make lint
+
+      - name: Build release binary
+        run: make all
+
+      - name: Run unit tests (CUnit)
+        run: make test
+
+      - name: Run memory check (Valgrind)
+        run: make memcheck
