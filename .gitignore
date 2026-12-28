@@ -1,7 +1,6 @@
 # Custom
 bin/
 build/
-.vscode/
 compile_commands.json
 
 # Prerequisites
