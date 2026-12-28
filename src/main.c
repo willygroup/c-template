@@ -1,3 +1,6 @@
-#include "../include/helpers.h"
+#include "helpers.h"
 
-int main() { print_msg("Hello, World!"); }
+int main(void) {
+    print_msg("Hello, World!");
+    return 0;
+}
